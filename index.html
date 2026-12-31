@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Warframe Resource Chart</title>
+<style>
+  :root { font-family: Inter, system-ui, -apple-system, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0d1117; color: #d8dee6; padding: 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; color: #f0f4f8; }
+  .sub { color: #8b949e; font-size: 13px; margin: 0 0 14px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    border: 1px solid #30363d; background: #161b22; color: #c9d1d9;
+    border-radius: 999px; padding: 4px 12px; font-size: 12px; cursor: pointer; user-select: none;
+  }
+  .chip:hover { border-color: #8b949e; }
+  .chip.on { font-weight: 600; }
+  #search {
+    background: #161b22; border: 1px solid #30363d; color: #d8dee6;
+    border-radius: 8px; padding: 6px 12px; font-size: 13px; width: 200px;
+  }
+  .legend { font-size: 12px; color: #8b949e; margin: 0 0 12px; line-height: 1.7; }
+  .tablewrap { border: 1px solid #30363d; border-radius: 12px; overflow: auto; max-height: 78vh; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  thead th {
+    position: sticky; top: 0; background: #161b22; color: #8b949e; text-align: left;
+    padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 2px solid #30363d; z-index: 2;
+  }
+  td { padding: 9px 12px; border-bottom: 1px solid #21262d; vertical-align: top; line-height: 1.45; }
+  tr.section td {
+    font-weight: 700; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase;
+    padding: 9px 12px; border-bottom: 1px solid #30363d;
+  }
+  .res { font-weight: 600; color: #f0f4f8; white-space: nowrap; }
+  .where { color: #9fb0c0; }
+  .uses { color: #c9d1d9; }
+  .farm { color: #9fb0c0; }
+  .badge {
+    display: inline-block; border-radius: 999px; padding: 2px 9px;
+    font-size: 11px; font-weight: 700; white-space: nowrap;
+  }
+  .b-high { background: #f8514966; color: #ffb1ab; border: 1px solid #f85149; }
+  .b-med  { background: #d2992266; color: #f0c674; border: 1px solid #d29922; }
+  .b-low  { background: #3fb95066; color: #9ae6b0; border: 1px solid #3fb950; }
+  .note { font-size: 12px; color: #8b949e; margin: 14px 0 0; line-height: 1.6; }
+  .count { color: #8b949e; font-size: 12px; margin-left: auto; align-self: center; }
+  .sec-common   { background: #1f6feb33; color: #79b8ff; border-left: 4px solid #1f6feb; }
+  .sec-uncommon { background: #3fb95033; color: #7ee787; border-left: 4px solid #3fb950; }
+  .sec-rare     { background: #d2992233; color: #f0c674; border-left: 4px solid #d29922; }
+  .sec-research { background: #a371f733; color: #c9a5ff; border-left: 4px solid #a371f7; }
+  .sec-special  { background: #db61a433; color: #ff9bce; border-left: 4px solid #db61a4; }
+  .sec-off      { background: #39c5cf33; color: #7ce4e0; border-left: 4px solid #39c5cf; }
+</style>
+</head>
+<body>
+  <h1>Warframe Resource Chart</h1>
+  <p class="sub">All resources by category, with verified drop locations, uses, bottleneck rating and the current (2026) meta farm method. Verified Dec 2026 against the WARFRAME Wiki, warframe.today guides, official drop tables and community measurements.</p>
+
+  <div class="controls">
+    <div class="chips" id="secChips"></div>
+    <div class="chips" id="btlChips"></div>
+    <input id="search" type="text" placeholder="Search resource..." />
+    <span class="count" id="count"></span>
+  </div>
+
+  <p class="legend">
+    <span class="badge b-high">HIGH</span> notoriously needed or hard to get (2026 top-10 "most annoying" list, or Forma-critical) &nbsp;
+    <span class="badge b-med">MED</span> volume grind or gated &nbsp;
+    <span class="badge b-low">LOW</span> comes passively &nbsp;&nbsp;|&nbsp;&nbsp; Forma = 35,000 Credits + 1 Morphics + 1 Neural Sensors + 1 Neurodes + 1 Orokin Cell (23 h build)
+  </p>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:15%">Resource</th>
+          <th style="width:20%">Drops on</th>
+          <th style="width:23%">Used for</th>
+          <th style="width:9%">Bottleneck</th>
+          <th style="width:33%">Meta farm (2026)</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <p class="note">
+    DS = Dark Sector (+20-35% resource drop chance). Multipliers that stack everywhere: Resource Booster x2 pickups, Drop Chance Booster x2 chance (cap 100%), Steel Path +100% drop chance, Nekros Desecrate / Khora Pilfering Strangledome / Hydroid Pilfering Swarm, Retriever companion mods.
+    Argon Crystals decay 50% every 24 h at 00:00 UTC, farm them the day you build.
+    Sources: wiki.warframe.com resource pages, warframe.today 2026 guides, official PC drop tables (16 Dec 2026), LootLore, Timesaver, WarframeBase 2026 top-10, community cell-farm measurement (260/h SP Gabii with booster).
+    Unofficial fan site. Warframe and the Warframe logo are trademarks of Digital Extremes Ltd. Not affiliated with or endorsed by Digital Extremes.
+  </p>
+
+<script>
+const SECTIONS = [
+  { id: "common",   label: "Common",   cls: "common" },
+  { id: "uncommon", label: "Uncommon", cls: "uncommon" },
+  { id: "rare",     label: "Rare",     cls: "rare" },
+  { id: "research", label: "Research",  cls: "research" },
+  { id: "special",  label: "Special",  cls: "special" },
+  { id: "off",      label: "Off star chart", cls: "off" },
+];
+
+const DATA = {
+common: [
+["Alloy Plate","Venus, Phobos, Ceres, Jupiter, Pluto, Sedna (+Zariman)","Bulk crafting, Corpus gear","LOW","Gabii (Ceres) DS Survival +35%, Nekros/Hydroid + booster"],
+["Ferrite","Mercury, Earth, Lua, Neptune, Void (+Zariman)","Bulk crafting, Grineer gear","LOW","Any Void mission (captures favored)"],
+["Nano Spores","Deimos, Saturn, Neptune, Eris","Infested frames (Nidus 5k/6k, Garuda), pads/ciphers in thousands","MED","Zabala (Eris) DS Survival +30%, Nekros; Naeglar (Eris) caches up to 1,000"],
+["Salvage","Mars, Jupiter, Sedna (+Kuva Fortress)","Corpus ship segments, many weapons","LOW","Wahiba (Mars) DS Survival, loot frame"],
+],
+uncommon: [
+["Circuits","Venus, Ceres, Kuva Fortress","Sentinels/companions, Corpus blueprints","MED","Tessera (Venus) Defense or Gabii (Ceres) DS Survival"],
+["Cryotic","Excavation only: Venus, Earth, Mars, Europa, Neptune, Pluto","Archwing, ice weapons; Sibear alone needs 30,000","HIGH","Any Excavation; Hieracon (Pluto), Everest (Earth); 100 per excavator per 100 s cycle, x2 booster"],
+["Hexenon","Jupiter only","Wisp, some frame blueprints","HIGH","Ganymede (Jupiter) Disruption: 5/10/15 per rotation + Amalgams ~7%; Cameria DS Survival alt"],
+["Plastids","Phobos, Saturn, Uranus, Pluto, Eris","Most Warframe systems/chassis","MED","Ophelia (Uranus) Survival (also pays Polymer); Piscinas (Saturn) Infested Survival"],
+["Polymer Bundle","Mercury, Venus, Uranus","Restores, pads, most gear","MED","Assur (Uranus) DS Survival, Nekros + booster; Helene (Saturn) Defense alt"],
+["Rubedo","Earth, Lua, Phobos, Europa, Pluto, Sedna, Void","Melee weapons","LOW","Zeugma (Phobos) DS Survival +25%, Nekros"],
+["Voidgel Orb","Zariman only","Zariman gear","LOW","Zariman missions"],
+],
+rare: [
+["Argon Crystal","Void only; decays 50% every 24 h at 00:00 UTC","Orokin-tier crafting","HIGH","Ukko/Hepit (Void) Capture, Xaku/Limbo container pop, ~1-2 min runs; Mot/Ani Survival 1-3 per 5-min rotation"],
+["Control Module","Europa, Neptune, Void","Sentinels, some frames, Railjack parts","MED","Hepit (Void) Capture / Teshub Exterminate + Nekros/Khora; boss alt: Hyena Pack, Psamathe (Neptune)"],
+["Gallium","Mars, Uranus","Corpus weapons/frames","MED","Assur (Uranus) DS Survival +25%; Wahiba (Mars) DS +20%"],
+["Morphics","Mercury, Mars, Phobos, Europa, Pluto","Starter frames, some primes, 1 per Forma","MED","Wahiba (Mars) DS Survival +20%; Kadesh DS Defense; Ara (Mars) Capture top-up"],
+["Neural Sensors","Jupiter (+Kuva Fortress)","Warframe neuroptics, 1 per Forma","HIGH","Themisto (Jupiter) Alad V Assassination, repeat; Cameria DS Survival; Raptors on Naamah (Europa)"],
+["Neurodes","Earth, Lua, Eris, Deimos","Infested frames (Atlas, Ivara, Nidus, Octavia), Hek, 1 per Forma","HIGH","Tycho (Lua) Survival + Nekros, break every Neuroptic Mass; Lephantis (Magnacidium) 1-2/run"],
+["Orokin Cell","Ceres, Saturn, Deimos","Forma, Reactors, Catalysts, Exilus adapters, dual secondaries, most frames; Primes 5-10+","HIGH","Gabii (Ceres) DS Survival +35% + booster (measured 260/h on SP with Khora); Piscinas 5-10 per 20-25 min; Sargas Ruk (Tethys); or extractor: ~4 rares per 8 h cycle"],
+["Tellurium","Uranus, Kuva Fortress, any Archwing mission","Archwing gear (Itzal, Grattler, Imperator Vandal), Atlas/Gara Prime","HIGH","Ophelia (Uranus) Survival (Sealab) + Nekros; any Archwing mission; Desdemona caches 15.49%/unit"],
+["Entrati Lanthorn","Zariman + Albrecht's Laboratories (Deimos)","Zariman/Duviri Circuit gear; gated behind The New War","HIGH","Zariman bounties/missions (Necralisk) and Albrecht's Labs runs"],
+],
+research: [
+["Detonite Ampule","Venus, Earth, Lua, Ceres, Saturn, Sedna, Kuva Fortress","Chemical Lab (Detonite Injectors, Grineer weapons)","MED","Any Grineer-planet mission with Nekros/Khora; 1 per drop"],
+["Fieldron Sample","Venus, Mars, Jupiter, Europa, Neptune, Pluto","Energy Lab (Corpus weapons)","MED","Any Corpus-planet mission with loot frame; 1 per drop"],
+["Mutagen Sample","Eris, Deimos","Bio Lab (Hema, Mutalist Quanta, Torid)","MED","Infested missions on Eris/Deimos with loot frame; 1 per drop"],
+],
+special: [
+["Oxium","Corpus planets; Oxium Ospreys only, 7-12 each, kamikaze = 0","Corpus crafting","HIGH","Io (Jupiter) Defense, Toxin vs shields, Nekros; cloaked Loki/Ash so ospreys don't self-destruct"],
+["Kuva","Kuva Fortress, Siphons/Floods","Riven rerolls, Kuva weapons","HIGH","Hourly Kuva Flood first (doubles a Siphon + Requiem relic), then Siphons; volume: Taveuni Kuva Survival endless + booster"],
+["Steel Essence","Steel Path only","SP shop, Umbra Forma","MED","6 daily SP Incursions = 30/day; 2 per Acolyte in SP endless (up to 8 with booster + Smeeta Charm); 25 per planet cleared"],
+["Nitain Extract","Nightwave shop only (reliable source)","Nightwave-gated crafting","HIGH","Nightwave cred shop: 5 for 15 Cred, always in stock; Ghoul Purge bounties ~4%; Sabotage caches 2%"],
+["Riven Sliver / Void Traces","ESO / any fissure","Riven disposition / corrupted mods, prime parts","LOW","ESO for slivers, fissures for traces"],
+],
+off: [
+["Mining ores + gems","Plains: Coprun, Ferros, Auron + Azurite, Veridos, Crimzian, Sentirum, Nyth. Vallis: Pyrol, Venerol, Hesperon + Devar, Phasmin, Goblite, Amarast, Zodian. Cambion: Axidite, Travoride, Namalon, Bapholite, Thaumica + Noctrul, Tiametrite, Heciphron, Necrathene, Thyst, Embolos, Xenorhast","Cetus/Fortuna/Necralisk gear: Zaws, Kitguns, Amps, K-Drives, Necramechs","MED","Mining laser; ore veins 70% / gem veins 30% (up to 90% gem with drop-chance boosts + SP); rare gems need Advanced Nosam Cutter or better"],
+["Fish parts","Per-landscape fish","Same vendors as mining","LOW","Fishing spear, cut at vendor"],
+["Railjack mats","Empyrean; Carbides/Cubic Diodes/Ticor Plate/Titanium also from Eximus on matching planets","Railjack components + some frames/weapons","MED","Empyrean missions"],
+["Zariman / Duviri / Labs / 1999","Voidplume family, Duviri plants, Voca family, Techrot family","Their respective gear sets","LOW","The owning mode's missions + boosters"],
+]};
+
+let secFilter = new Set(SECTIONS.map(s => s.id));
+let btlFilter = new Set(["HIGH", "MED", "LOW"]);
+const badgeCls = { HIGH: "b-high", MED: "b-med", LOW: "b-low" };
+const btlColors = { HIGH: "#f85149", MED: "#d29922", LOW: "#3fb950" };
+const secColors = { common: "#79b8ff", uncommon: "#7ee787", rare: "#f0c674", research: "#c9a5ff", special: "#ff9bce", off: "#7ce4e0" };
+
+// precompute one lowercase search string per row so filtering does not re-join on every keystroke
+for (const rows of Object.values(DATA)) {
+  for (const r of rows) r.push(r.join(" ").toLowerCase());
+}
+
+function render() {
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const tb = document.getElementById("tbody");
+  let html = "", shown = 0;
+  for (const s of SECTIONS) {
+    if (!secFilter.has(s.id)) continue;
+    const rows = DATA[s.id].filter(r => btlFilter.has(r[3]) && (!q || r[5].includes(q)));
+    if (!rows.length) continue;
+    html += `<tr class="section sec-${s.cls~~"><td colspan="5">${s.label~~</td></tr>`;
+    for (const r of rows) {
+      shown++;
+      html += `<tr>
+        <td class="res">${r[0]~~</td>
+        <td class="where">${r[1]~~</td>
+        <td class="uses">${r[2]~~</td>
+        <td><span class="badge ${badgeCls[r[3]]~~">${r[3]~~</span></td>
+        <td class="farm">${r[4]~~</td>
+      </tr>`;
+    }
+  }
+  tb.innerHTML = html;
+  document.getElementById("count").textContent = shown + " rows";
+}
+
+function paintChip(el, hex) {
+  const c = el.classList.contains("on") ? hex : null;
+  el.style.background = c ? c + "3d" : "#161b22";
+  el.style.borderColor = c || "#30363d";
+  el.style.color = c || "#c9d1d9";
+}
+
+function chip(label, hex, toggle) {
+  const el = document.createElement("span");
+  el.className = "chip on";
+  el.textContent = label;
+  el.addEventListener("click", () => {
+    toggle();
+    el.classList.toggle("on");
+    paintChip(el, hex);
+    render();
+  });
+  paintChip(el, hex);
+  return el;
+}
+
+const secWrap = document.getElementById("secChips");
+for (const s of SECTIONS) {
+  secWrap.appendChild(chip(s.label, secColors[s.cls], () => {
+    if (secFilter.has(s.id)) secFilter.delete(s.id); else secFilter.add(s.id);
+  }));
+}
+const btlWrap = document.getElementById("btlChips");
+for (const b of ["HIGH", "MED", "LOW"]) {
+  btlWrap.appendChild(chip(b, btlColors[b], () => {
+    if (btlFilter.has(b)) btlFilter.delete(b); else btlFilter.add(b);
+  }));
+}
+document.getElementById("search").addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
