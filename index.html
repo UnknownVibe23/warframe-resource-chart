@@ -40,18 +40,24 @@ successfully downloaded text file (SHA: a60e41d93fb8bfa827c685c75f75cd462537b5df
   .uses { color: #c9d1d9; }
   .farm { color: #9fb0c0; }
   .badge {
-    display: inline-block; border-radius: 999px; padding: 2px 9px;
-    font-size: 11px; font-weight: 700; white-space: nowrap;
+    display: inline-block; border-radius: 999px; padding: 3px 10px;
+    font-size: 12px; font-weight: 700; white-space: nowrap;
   }
   .b-high { background: #f8514966; color: #ffb1ab; border: 1px solid #f85149; }
   .b-med  { background: #d2992266; color: #f0c674; border: 1px solid #d29922; }
   .b-low  { background: #3fb95066; color: #9ae6b0; border: 1px solid #3fb950; }
   .sub { margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap; }
-  .mini { font-size: 10px; padding: 1px 6px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+  .mini { font-size: 9px; padding: 1px 5px; border-radius: 999px; font-weight: 500; white-space: nowrap; }
   .mini { background: #161b22; color: #8b949e; border: 1px solid #30363d; }
   .n-high { color: #f0c674; border-color: #d29922; background: #d2992233; }
   .f-hard { color: #ffb1ab; border-color: #f85149; background: #f8514933; }
   .f-easy { color: #9ae6b0; border-color: #3fb950; background: #3fb95033; }
+  .vrow { display: flex; align-items: center; gap: 6px; }
+  .grid { display: inline-grid; grid-template-columns: repeat(3, 4px); grid-auto-rows: 4px; gap: 2px; flex: none; }
+  .grid i { display: block; width: 4px; height: 4px; border-radius: 50%; background: #21262d; }
+  .grid i.g-high { background: #f85149; }
+  .grid i.g-med { background: #d29922; }
+  .grid i.g-low { background: #3fb950; }
   .note { font-size: 12px; color: #8b949e; margin: 14px 0 0; line-height: 1.6; }
   .count { color: #8b949e; font-size: 12px; margin-left: auto; align-self: center; }
   .sec-common   { background: #1f6feb33; color: #79b8ff; border-left: 4px solid #1f6feb; }
@@ -77,7 +83,7 @@ successfully downloaded text file (SHA: a60e41d93fb8bfa827c685c75f75cd462537b5df
     <span class="badge b-high">HIGH</span> will stall you: high demand, hard to get, or both (2026 top-10 most-annoying list, or Forma-critical) &nbsp;
     <span class="badge b-med">MED</span> volume grind or gated, but manageable &nbsp;
     <span class="badge b-low">LOW</span> comes passively, never blocks a craft &nbsp;&nbsp;|&nbsp;&nbsp;
-    N = need (how much crafting wants it), F = farm (how hard it is to get). Forma = 35,000 Credits + 1 Morphics + 1 Neural Sensors + 1 Neurodes + 1 Orokin Cell (23 h build)
+    N = need (how much crafting wants it), F = farm (how hard it is to get); the dot grid marks the row's position: columns EASY to HARD, rows HIGH to LOW, dot colored by verdict. Forma = 35,000 Credits + 1 Morphics + 1 Neural Sensors + 1 Neurodes + 1 Orokin Cell (23 h build)
   </p>
 
   <div class="tablewrap">
@@ -169,6 +175,15 @@ for (const rows of Object.values(DATA)) {
   for (const r of rows) r.push(r.join(" ").toLowerCase());
 }
 
+const nRow = { HIGH: 0, MED: 1, LOW: 2 };
+const fCol = { EASY: 0, MED: 1, HARD: 2 };
+function gridHtml(need, farm, btl) {
+  const pos = nRow[need] * 3 + fCol[farm];
+  let h = "";
+  for (let i = 0; i < 9; i++) h += `<i${i === pos ? " class=\"g-" + btl.toLowerCase() + "\"" : ""}></i>`;
+  return h;
+}
+
 function render() {
   const q = document.getElementById("search").value.trim().toLowerCase();
   const tb = document.getElementById("tbody");
@@ -184,7 +199,7 @@ function render() {
         <td class="res">${r[0]}</td>
         <td class="where">${r[1]}</td>
         <td class="uses">${r[2]}</td>
-        <td><span class="badge ${badgeCls[r[5]]}">${r[5]}</span><div class="sub"><span class="mini n-${r[3]}">N ${r[3]}</span><span class="mini f-${r[4]}">F ${r[4]}</span></div></td>
+        <td><div class="vrow"><span class="badge ${badgeCls[r[5]]}">${r[5]}</span><span class="grid" title="N ${r[3]}, F ${r[4]}">${gridHtml(r[3], r[4], r[5])}</span></div><div class="sub"><span class="mini n-${r[3]}">N ${r[3]}</span><span class="mini f-${r[4]}">F ${r[4]}</span></div></td>
         <td class="farm">${r[6]}</td>
       </tr>`;
     }
