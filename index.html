@@ -115,7 +115,7 @@ const SECTIONS = [
   { id: "rare",     label: "Rare",     cls: "rare" },
   { id: "research", label: "Research",  cls: "research" },
   { id: "special",  label: "Special",  cls: "special" },
-  { id: "off",      label: "Off star chart", cls: "off" },
+  { id: "off",      label: "Off-Starchart", cls: "off" },
 ];
 
 const DATA = {
@@ -130,7 +130,7 @@ uncommon: [
 ["Cryotic","Excavation only: Venus, Earth, Mars, Europa, Neptune, Pluto","Archwing, ice weapons; Sibear alone needs 30,000","HIGH","HARD","HIGH","Any Excavation; Hieracon (Pluto), Everest (Earth); 100 per excavator per 100 s cycle, x2 booster"],
 ["Hexenon","Jupiter only","Wisp, some frame blueprints","MED","HARD","HIGH","Ganymede (Jupiter) Disruption: 5/10/15 per rotation + Amalgams ~7%; Cameria DS Survival alt"],
 ["Plastids","Phobos, Saturn, Uranus, Pluto, Eris","Most Warframe systems/chassis","HIGH","MED","HIGH","Ophelia (Uranus) Survival (also pays Polymer); Piscinas (Saturn) Infested Survival"],
-["Polymer Bundle","Mercury, Venus, Uranus","Restores, pads, most gear","HIGH","MED","HIGH","Assur (Uranus) DS Survival, Nekros + booster; Helene (Saturn) Defense alt"],
+["Polymer Bundle","Mercury, Venus, Uranus","Restores, pads, most gear","HIGH","MED","HIGH","Assur (Uranus) DS Survival, Nekros + booster; Apollodorus (Mercury) Survival alt"],
 ["Rubedo","Earth, Lua, Phobos, Europa, Pluto, Sedna, Void","Melee weapons","MED","EASY","LOW","Zeugma (Phobos) DS Survival +25%, Nekros"],
 ["Voidgel Orb","Zariman only","Zariman gear","LOW","EASY","LOW","Zariman missions"],
 ],
@@ -141,27 +141,31 @@ rare: [
 ["Morphics","Mercury, Mars, Phobos, Europa, Pluto","Starter frames, some primes, 1 per Forma","MED","MED","MED","Wahiba (Mars) DS Survival +20%; Kadesh DS Defense; Ara (Mars) Capture top-up"],
 ["Neural Sensors","Jupiter (+Kuva Fortress)","Warframe neuroptics, 1 per Forma","HIGH","MED","HIGH","Themisto (Jupiter) Alad V Assassination, repeat; Cameria DS Survival; Raptors on Naamah (Europa)"],
 ["Neurodes","Earth, Lua, Eris, Deimos","Infested frames (Atlas, Ivara, Nidus, Octavia), Hek, 1 per Forma","HIGH","MED","HIGH","Tycho (Lua) Survival + Nekros, break every Neuroptic Mass; Lephantis (Magnacidium) 1-2/run"],
-["Orokin Cell","Ceres, Saturn, Deimos","Forma, Reactors, Catalysts, Exilus adapters, dual secondaries, most frames; Primes 5-10+","HIGH","MED","HIGH","Gabii (Ceres) DS Survival +35% + booster (measured 260/h on SP with Khora); Piscinas 5-10 per 20-25 min; Sargas Ruk (Tethys); or extractor: ~4 rares per 8 h cycle"],
-["Tellurium","Uranus, Kuva Fortress, any Archwing mission","Archwing gear (Itzal, Grattler, Imperator Vandal), Atlas/Gara Prime","MED","HARD","HIGH","Ophelia (Uranus) Survival (Sealab) + Nekros; any Archwing mission; Desdemona caches 15.49%/unit"],
-["Entrati Lanthorn","Zariman + Albrecht's Laboratories (Deimos)","Zariman/Duviri Circuit gear; gated behind The New War","MED","HARD","HIGH","Zariman bounties/missions (Necralisk) and Albrecht's Labs runs"],
+["Orokin Cell","Ceres, Saturn, Deimos","1 per Forma; Reactors, Catalysts, Exilus adapters, dual secondaries, most frames; Primes 5-10+","HIGH","MED","HIGH","Gabii (Ceres) DS Survival +35% + booster (measured 260/h on SP with Khora); Piscinas 5-10 per 20-25 min; Sargas Ruk (Tethys); or extractor: ~4 rares per 8 h cycle"],
+["Tellurium","Uranus, Kuva Fortress, any Archwing mission","Archwing gear (Itzal, Grattler), Atlas/Gara Prime","MED","HARD","HIGH","Ophelia (Uranus) Survival (Sealab) + Nekros; any Archwing mission; Desdemona caches 15.49%/unit"],
+["Entrati Lanthorn","Zariman + Albrecht's Laboratories (Deimos)","Zariman/Duviri Circuit gear; gated behind The New War","MED","HARD","HIGH","Zariman bounties at the Chrysalith + Netracells; Albrecht's Laboratories via Necralisk"],
 ],
 research: [
-["Detonite Ampule","Venus, Earth, Lua, Ceres, Saturn, Sedna, Kuva Fortress","Chemical Lab (Detonite Injectors, Grineer weapons)","MED","MED","MED","Any Grineer-planet mission with Nekros/Khora; 1 per drop"],
+["Detonite Ampule","Venus, Earth, Lua, Ceres, Saturn, Sedna, Kuva Fortress","Chemical Lab (Detonite Injectors, Grineer weapons)","MED","MED","MED","Any mission on the listed planets + Nekros/Khora; 1 per drop"],
 ["Fieldron Sample","Venus, Mars, Jupiter, Europa, Neptune, Pluto","Energy Lab (Corpus weapons)","MED","MED","MED","Any Corpus-planet mission with loot frame; 1 per drop"],
 ["Mutagen Sample","Eris, Deimos","Bio Lab (Hema, Mutalist Quanta, Torid)","HIGH","MED","HIGH","Infested missions on Eris/Deimos with loot frame; 1 per drop"],
 ],
 special: [
 ["Oxium","Corpus planets; Oxium Ospreys only, 7-12 each, kamikaze = 0","Corpus crafting","MED","HARD","HIGH","Io (Jupiter) Defense, Toxin vs shields, Nekros; cloaked Loki/Ash so ospreys don't self-destruct"],
-["Kuva","Kuva Fortress, Siphons/Floods","Riven rerolls, Kuva weapons","HIGH","MED","HIGH","Hourly Kuva Flood first (doubles a Siphon + Requiem relic), then Siphons; volume: Taveuni Kuva Survival endless + booster"],
+["Kuva","Kuva Fortress, Siphons/Floods","Riven rerolls, Kuva weapons","HIGH","MED","HIGH","Hourly Kuva Flood first (2,000-2,800 Kuva + Requiem relic, vs Siphon 1,100-1,400), then Siphons; volume: Taveuni Kuva Survival endless"],
 ["Steel Essence","Steel Path only","SP shop, Umbra Forma","MED","MED","MED","6 daily SP Incursions = 30/day; 2 per Acolyte in SP endless (up to 8 with booster + Smeeta Charm); 25 per planet cleared"],
-["Nitain Extract","Nightwave shop only (reliable source)","Nightwave-gated crafting","MED","HARD","HIGH","Nightwave cred shop: 5 for 15 Cred, always in stock; Ghoul Purge bounties ~4%; Sabotage caches 2%"],
-["Riven Sliver / Void Traces","ESO / any fissure","Riven disposition / corrupted mods, prime parts","HIGH","EASY","LOW","ESO for slivers, fissures for traces"],
+["Nitain Extract","Nightwave shop (main source); also Ghoul Purge bounties, Sabotage caches","Nightwave-gated crafting","MED","HARD","HIGH","Nightwave cred shop: 5 for 15 Cred, always in stock; Ghoul Purge bounties ~4%; Sabotage caches ~0.7-2%"],
+["Riven Sliver","Eximus units (SP endless best, ~28.5%), Railjack Proxima end-of-mission, Requiem relics, Jackal","Veiled Rivens, Kuva and Credits at Palladino (Iron Wake); 10 per veiled Riven","MED","EASY","LOW","SP Eximus farming or Requiem relics; Jackal (Venus)"],
+["Void Traces","Any Void Fissure (also Granum Void, Isolation Vault containers)","Refine Void Relics (25/50/100 per refinement), Dragon Keys (10), Necraloid standing","HIGH","EASY","LOW","Any fissure run; relic refinement is the bulk sink"],
 ],
 off: [
-["Mining ores + gems","Plains: Coprun, Ferros, Auron + Azurite, Veridos, Crimzian, Sentirum, Nyth. Vallis: Pyrol, Venerol, Hesperon + Devar, Phasmin, Goblite, Amarast, Zodian. Cambion: Axidite, Travoride, Namalon, Bapholite, Thaumica + Noctrul, Tiametrite, Heciphron, Necrathene, Thyst, Embolos, Xenorhast","Cetus/Fortuna/Necralisk gear: Zaws, Kitguns, Amps, K-Drives, Necramechs","HIGH","MED","HIGH","Mining laser; ore veins 70% / gem veins 30% (up to 90% gem with drop-chance boosts + SP); rare gems need Advanced Nosam Cutter or better"],
-["Fish parts","Per-landscape fish","Same vendors as mining","MED","EASY","LOW","Fishing spear, cut at vendor"],
+["Mining ores + gems (aggregate)","Plains: Coprun, Ferros, Auron + Azurite, Veridos, Crimzian, Sentirum, Nyth. Vallis: Pyrol, Venerol, Hesperon + Devar, Phasmin, Goblite, Amarast, Zodian. Cambion: Axidite, Travoride, Namalon, Bapholite, Thaumica + Noctrul, Tiametrite, Heciphron, Necrathene, Thyst, Embolos, Xenorhast","Cetus/Fortuna/Necralisk gear: Zaws, Kitguns, Amps, K-Drives, Necramechs","HIGH","MED","HIGH","Mining laser; ore veins 70% / gem veins 30% (up to 90% gem with drop-chance boosts); rare gems need Sunpoint Plasma Drill or Advanced Nosam Cutter"],
+["Fish parts (aggregate)","Per-landscape fish","Same vendors as mining","MED","EASY","LOW","Fishing spear, cut at vendor"],
 ["Railjack mats","Empyrean; Carbides/Cubic Diodes/Ticor Plate/Titanium also from Eximus on matching planets","Railjack components + some frames/weapons","MED","MED","MED","Empyrean missions"],
-["Zariman / Duviri / Labs / 1999","Voidplume family, Duviri plants, Voca family, Techrot family","Their respective gear sets","MED","EASY","LOW","The owning mode's missions + boosters"],
+["Voidplume family (Zariman)","Zariman missions","Zariman gear (Onni, weapons)","MED","EASY","LOW","Zariman missions + boosters"],
+["Duviri plants","Duviri Circuit activities","Duviri gear","MED","EASY","LOW","Duviri runs + boosters"],
+["Voca family (Hollvania/1999)","1999 missions (Hollvania)","1999 gear","MED","MED","MED","1999 missions + boosters"],
+["Techrot family (1999)","1999 missions (Hollvania)","1999 gear","MED","MED","MED","1999 missions + boosters"],
 ]};
 
 let secFilter = new Set(SECTIONS.map(s => s.id));
