@@ -1,7 +1,7 @@
 # warframe-resource-chart
 
 Interactive single-page chart of Warframe resources: verified drop
-locations, what each resource crafts into, a bottleneck rating, and the
+locations, what each resource crafts into, a bottleneck rating (stall risk) with need and farm-difficulty components, and the
 current meta farming method per resource. Dark UI with section filters,
 bottleneck filters and text search. Plain HTML/CSS/JS, no build step,
 zero dependencies.
